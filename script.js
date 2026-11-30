@@ -140,7 +140,6 @@ function renderAllQuestions() {
 
                 <div class="questionnaire-section reflection-section">
 
-                    <h2 class="questionnaire-heading">PERGUNTAS FINAIS</h2>
 
                     ${reflectionQuestions.map((q, i) => {
                         const questionIndex = ratingQuestions.length + i;
