@@ -42,8 +42,8 @@ body {
 
 .brand-line {
     height: 1px;
-    width: 70px;
-    background: var(--gold)
+    width: 50px;
+    background: #5014253d;
 }
 
 .screen {
