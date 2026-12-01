@@ -345,7 +345,7 @@ summary {
 
 @media(max-width:600px) {
     .app {
-        padding: 30px 16px 36px
+        padding: 35px 16px 36px
     }
 
     .brand {
@@ -361,7 +361,7 @@ summary {
 
     .panel {
         padding: 22px 17px;
-        margin-top: 70px
+        margin-top: 60px
     }
 
     .question {
