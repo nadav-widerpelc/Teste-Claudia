@@ -245,33 +245,6 @@ function renderAllQuestions() {
 }
 
 
-function isQuestionnaireComplete() {
-
-    const ratingCount = quizQuestions.filter(
-        q => q.axis !== "reflexao"
-    ).length;
-
-    const reflectionCount = quizQuestions.filter(
-        q => q.axis === "reflexao"
-    ).length;
-
-    const allRatingsAnswered = Array.from(
-        { length: ratingCount },
-        (_, index) => answers[index] !== undefined
-    ).every(Boolean);
-
-    const allReflectionsAnswered = Array.from(
-        { length: reflectionCount },
-        (_, index) => {
-            const value = reflections[ratingCount + index];
-
-            return typeof value === "string" &&
-                value.trim().length > 0;
-        }
-    ).every(Boolean);
-
-    return allRatingsAnswered && allReflectionsAnswered;
-}
 
 
 function updateQuestionnaireStatus(showWarning = false) {
@@ -605,8 +578,121 @@ São 9 testes que mostram, um por um, o que pode estar te prendendo nessa relaç
 Você não precisa de mais informação, você já tem. Precisa de alguém conduzindo, semana a semana, com data de começo e de fim, e de outras mulheres passando pelo mesmo do seu lado. A mentoria é isso: oito encontros ao vivo com a Cláudia, exercício entre um encontro e outro, e um grupo de mulheres no mesmo ponto que você.`
 };
 
+const productNames = {
+    "Clareza": "KIT 9 TESTES",
+    "Encerramento": "DIVÓRCIO ENERGÉTICO",
+    "Identidade": "DESVINCULAÇÃO NARCISISTA",
+    "Sustentação": "COMUNIDADE",
+    "Amparo": "MENTORIA BLINDAGEM EMOCIONAL"
+};
 
-function showResults() {
+
+
+const productLinks = {
+    "Clareza": {
+        real: null,
+        dolar: null
+    },
+
+    "Encerramento": {
+        real: "https://thaiselianee.github.io/Pagina-de-Vendas-Divorcio-Energetico-/",
+        dolar: "https://thaiselianee.github.io/Pagina-de-Vendas-Divorcio-Energetico-Dolar/"
+    },
+
+    "Identidade": {
+        real: "https://thaiselianee.github.io/Pagina-de-Vendas---Desvinculacao-Narcisista/",
+        dolar: "https://thaiselianee.github.io/Pagina-de-Vendas---Desvinculacao-Narcisista---DOLAR/"
+    },
+
+    "Sustentação": {
+        real: null,
+        dolar: null
+    },
+
+    "Amparo": {
+        real: null,
+        dolar: null
+    }
+};
+
+const productColors = {
+    "Clareza": "clareza",
+    "Encerramento": "encerramento",
+    "Identidade": "identidade",
+    "Sustentação": "sustentacao",
+    "Amparo": "amparo"
+};
+
+async function getVisitorCountry() {
+    try {
+        const response = await fetch("https://ipapi.co/json/");
+
+        if (!response.ok) {
+            throw new Error("Não foi possível identificar o país.");
+        }
+
+        const data = await response.json();
+
+        return data.country_code || null;
+
+    } catch (error) {
+        console.warn("Falha na localização por IP:", error);
+
+        // Alternativa para falha de localização
+        return navigator.language.toLowerCase() === "pt-br"
+            ? "BR"
+            : null;
+    }
+}
+
+async function getVisitorCurrency() {
+    const params = new URLSearchParams(window.location.search);
+
+    // Permite simular países durante os testes
+    const simulatedCountry = params.get("teste-pais");
+
+    const country = simulatedCountry
+        ? simulatedCountry.toUpperCase()
+        : await getVisitorCountry();
+
+    return country === "BR" ? "real" : "dolar";
+}
+
+const productImages = {
+    "Clareza": "images/clareza.jpg",
+    "Encerramento": "images/divorcio.jpg",
+    "Identidade": "images/desvinculacao.jpg",
+    "Sustentação": "images/comunidade.jpg",
+    "Amparo": "images/blindagem.jpg"
+};
+
+function createProductBanner(product, copy, currency) {
+    const link = productLinks[product]?.[currency];
+    const image = productImages[product];
+    const previewContent = `
+        <img src="${image}" alt="${productNames[product]}" loading="lazy">
+        <div class="product-preview-footer">
+            <strong>CONHEÇA A EXPERIÊNCIA</strong>
+            <span>Clique no banner para conhecer o produto.</span>
+        </div>
+    `;
+
+    return `
+        <section class="product-banner">
+            <span class="banner-label">INDICAÇÃO PARA O SEU MOMENTO</span>
+            <h2>O QUE PODE TE AJUDAR AGORA</h2>
+            <h3>${productNames[product]}</h3>
+            <p>${copy}</p>
+            ${link
+                ? `<a class="product-preview" href="${link}" target="_blank" rel="noopener noreferrer" aria-label="Conhecer ${productNames[product]}">${previewContent}</a>`
+                : `<div class="product-preview" aria-label="${productNames[product]}">${previewContent}</div>`
+            }
+        </section>
+    `;
+}
+
+
+async function showResults() {
 
     const ar = getAxisResult("arquetipo", profileNames);
     const pa = getAxisResult("parceiro", partnerNames);
@@ -615,12 +701,34 @@ function showResults() {
     const formatPct = result =>
         `${Math.round(result.pct * 100)}%`;
 
+    const selectedProduct = de[0].name;
+    const selectedProductName = productNames[selectedProduct];
+    const selectedProductCopy = productCopy[selectedProduct];
+
+    // Identifica o país antes de montar o banner
+    const currency = await getVisitorCurrency();
+
     screen.innerHTML = `
 
         <div class="panel results">
 
+            <div class="result-banner">
+
+                <span class="banner-label">
+                    SUA LEITURA PERSONALIZADA
+                </span>
+
+                <h2>SEU RESULTADO FOI IDENTIFICADO</h2>
+
+                <p>
+                    A partir das suas respostas, identificamos
+                    características importantes do seu perfil.
+                </p>
+
+            </div>
+
             <div class="result-tag">
-                Resultado do teste
+                RESULTADO DO TESTE
             </div>
 
             <h1>O SEU PERFIL</h1>
@@ -680,13 +788,11 @@ function showResults() {
 
             </details>
 
-            <div class="result-card product-result">
-
-                <h2>O QUE PODE TE AJUDAR AGORA</h2>
-
-                <p>${productCopy[de[0].name]}</p>
-
-            </div>
+            ${createProductBanner(
+                selectedProduct,
+                selectedProductCopy,
+                currency
+            )}
 
             <div class="result-alert">
                 Se você está em perigo imediato, procure ajuda local agora.
@@ -736,9 +842,7 @@ function showResults() {
 
                 <h1>TESTE FINALIZADO</h1>
 
-                <p>
-                    Obrigada por participar.
-                </p>
+                <p>Obrigada por participar.</p>
 
                 <p>
                     Você concluiu o teste e já pode encerrar esta página.
@@ -753,9 +857,7 @@ function showResults() {
         });
 
     });
-
 }
-
 
 
 function renderIntro() {
@@ -770,28 +872,27 @@ function renderIntro() {
                 Leva cerca de 6 minutos.
             </p>
 
-            <p>Ao continuar, você concorda que:</p>
+     
+                <p>Ao continuar, você concorda que:</p>
 
-            <p>
-                • Suas respostas são recebidas pela equipe da Cláudia Dem.
-                <br><br>
-                • Você pode receber conteúdos e comunicações sobre o tema,
-                e pode pedir o cancelamento quando quiser.
-                <br><br>
-                • Ao final, além da leitura do seu perfil, você vai receber
-                a indicação de um material da Cláudia Dem escolhido a partir
-                do seu resultado.
-            </p>
+                <p>
+                    • Suas respostas são recebidas pela equipe da Cláudya Dem.
+                </p>
 
-            <p>
-                Este teste é uma leitura de perfil feita a partir das suas
-                respostas. Não é diagnóstico, não é avaliação psicológica
-                e não substitui acompanhamento profissional.
-            </p>
+                <p>
+                    • Ao final, além da leitura do seu perfil, você vai receber a indicação de um material da Cláudya Dem escolhido a partir do seu resultado.
+                </p>
 
-            <div class="notice">
-                Se você está em perigo imediato, procure ajuda local agora.
-            </div>
+                <p>
+                    Este teste é uma leitura de perfil feita a partir das suas
+                    respostas. Não é diagnóstico, não é avaliação psicológica
+                    e não substitui acompanhamento profissional.
+                </p>
+
+                <div class="notice">
+                    Se você está em perigo imediato, procure ajuda local agora.
+                </div>
+
 
             <label class="consent">
                 <input type="checkbox" id="consent">
@@ -812,5 +913,7 @@ function renderIntro() {
     document.querySelector("#start").addEventListener("click", start);
 }
 
-
 renderIntro();
+
+
+
