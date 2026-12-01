@@ -66,6 +66,7 @@ h1, h2, h3 {
 h1 {
     font-size: clamp(25px, 5vw, 36px);
     margin: 0 0 18px;
+    margin-left: 15px;
 }
 
 h2 {
@@ -80,6 +81,7 @@ p {
 
 .intro p {
     font-size: 16px;
+    margin-left: 18px;
 }
 
 .notice {
@@ -295,6 +297,7 @@ summary {
     font-size: 13px;
     letter-spacing: 1px;
     color: var(--gold-light);
+    margin-left: 18px;
 }
 
 .result-percent {
@@ -446,10 +449,10 @@ summary {
 
 .result-alert {
     margin-top: 24px;
-    padding: 20px;
+    padding: 16px;
     border: 2px solid #f2c342;
     border-radius: 10px;
-    font-size: 19px;
+    font-size: 16px;
     line-height: 1.6;
     font-weight: 800;
     color: #ffdc70;
