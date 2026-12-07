@@ -147,6 +147,8 @@ function start() {
     submissionId = newSubmissionId();
     startedAt = new Date().toISOString();
     sentMilestones.clear();
+    Object.keys(answers).forEach(key => delete answers[key]);
+    Object.keys(reflections).forEach(key => delete reflections[key]);
     quizQuestions = makeQuestions();
     renderAllQuestions();
     trackProgress("iniciado", 0);
